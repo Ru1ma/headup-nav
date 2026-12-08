@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="referrer" content="no-referrer" />
+    <title>HeadUp Nav</title>
+    <style>
+      :root { color-scheme: dark; }
+      html, body { margin: 0; background: #1c1f1d; color: #e8ece9; font: 15px/1.45 system-ui, sans-serif; }
+      main { padding: 14px; max-width: 640px; margin: auto; }
+      h1 { font-size: 21px; margin: 4px 0 0; }
+      .tagline { margin: 0 0 10px; color: #a9b7ae; }
+      section { background: #232a26; padding: 12px 14px; border: 1px solid #3c4a42; border-radius: 12px; margin: 12px 0; }
+      h2 { font-size: 16px; margin: 0 0 8px; }
+      h3 { font-size: 14px; margin: 12px 0 6px; color: #b8c6bf; }
+      button, input, select { font: inherit; color: inherit; background: #2f3b34; border: 1px solid #56685d; border-radius: 8px; padding: 7px 10px; }
+      button.primary, #trip-start { background: #3f7d4f; border-color: #5aa36c; }
+      button:disabled { opacity: .5; }
+      #search { display: flex; gap: 8px; }
+      #query { flex: 1; min-width: 0; }
+      .modes { display: flex; gap: 6px; margin: 0 0 10px; flex-wrap: wrap; }
+      .modes label { border: 1px solid #56685d; border-radius: 999px; padding: 5px 12px; }
+      .modes input { margin: 0 6px 0 0; }
+      ul { list-style: none; margin: 0; padding: 0; }
+      .place { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid #36423b; }
+      .place:first-child { border-top: 0; }
+      .place-text { display: flex; flex-direction: column; min-width: 0; }
+      .place-text span { color: #a9b7ae; font-size: 13px; }
+      .place.empty { color: #a9b7ae; font-size: 13px; }
+      .actions { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
+      .actions button, .actions select { padding: 5px 8px; font-size: 13px; }
+      .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+      .muted { color: #a9b7ae; font-size: 13px; }
+      #message { min-height: 1.2em; color: #c6e8cf; }
+      a { color: #9fe0ad; }
+      pre { white-space: pre-wrap; font-size: 12px; color: #a9b7ae; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>HeadUp Nav</h1>
+      <p class="tagline">Walk, transit and drive directions on your G2, heading-up.</p>
+
+      <section aria-labelledby="status-title">
+        <h2 id="status-title">Now</h2>
+        <p id="status-trip" aria-live="polite">Starting…</p>
+        <p id="status-gps" class="muted"></p>
+        <button id="end-route" type="button" hidden>End route</button>
+        <p id="message" aria-live="polite"></p>
+      </section>
+
+      <section aria-labelledby="where-title">
+        <h2 id="where-title">Where to?</h2>
+        <div class="modes" role="radiogroup" aria-label="Travel mode">
+          <label><input type="radio" name="mode" value="walk" checked>Walk</label>
+          <label><input type="radio" name="mode" value="transit">Transit + walk</label>
+          <label><input type="radio" name="mode" value="drive">Drive</label>
+        </div>
+        <form id="search" autocomplete="off">
+          <input id="query" type="search" maxlength="120" placeholder="Address, place, stop or “52.08, 4.32”" aria-label="Destination" required>
+          <button id="search-button" type="submit">Search</button>
+        </form>
+        <h3 hidden>Results</h3>
+        <ul id="results"></ul>
+        <div id="trip" hidden>
+          <h3>Your stops, in order</h3>
+          <ul id="trip-stops"></ul>
+          <div class="row"><button id="trip-start" type="button">Start</button><button id="trip-clear" type="button">Clear</button></div>
+        </div>
+      </section>
+
+      <section aria-labelledby="saved-title">
+        <h2 id="saved-title">Saved places</h2>
+        <p class="muted">Also listed on the glasses: open HeadUp Nav, swipe to a place and tap.</p>
+        <ul id="saved"></ul>
+        <h3 id="recents-title" hidden>Recent</h3>
+        <ul id="recents"></ul>
+      </section>
+
+      <section aria-labelledby="compass-title">
+        <h2 id="compass-title">Phone compass assist</h2>
+        <p class="muted">Turns the arrow with your phone while you stand still, walk or wait for transit. Keep the phone in the same pocket.</p>
+        <div class="row">
+          <label><input id="compass" type="checkbox"> Use phone compass</label>
+          <button id="compass-recalibrate" type="button" hidden>Recalibrate</button>
+        </div>
+        <p id="compass-status" class="muted" aria-live="polite"></p>
+      </section>
+
+      <section aria-labelledby="demo-title">
+        <h2 id="demo-title">Try a demo</h2>
+        <p class="muted">Plays back a real route in The Hague (Den Haag Centraal to the Kurhaus, Scheveningen) with simulated GPS. No location needed.</p>
+        <div class="row">
+          <button type="button" data-demo="walk">Demo walk</button>
+          <button type="button" data-demo="transit">Demo transit</button>
+          <button type="button" data-demo="drive">Demo drive</button>
+        </div>
+      </section>
+
+      <section aria-labelledby="about-title">
+        <h2 id="about-title">About, data and privacy</h2>
+        <p><strong>Coverage.</strong> Walking and driving directions work worldwide wherever OpenStreetMap has roads. Public transport works in the regions that
+          <a href="https://transitous.org/sources/" target="_blank" rel="noopener">Transitous</a> covers (most of Europe and many other countries).</p>
+        <p><strong>Freshness.</strong> Routes are planned live when you start. Transitous refreshes timetables daily and real-time data about every minute where operators publish it; the glasses add “live” to departures that have real-time data, and “~” to stop counts estimated from the timetable.</p>
+        <p><strong>Data sources.</strong> Walking and driving routes: <a href="https://valhalla.github.io/valhalla/" target="_blank" rel="noopener">Valhalla</a> on the FOSSGIS server.
+          Public transport and place search: <a href="https://transitous.org/" target="_blank" rel="noopener">Transitous</a> (<a href="https://transitous.org/sources/" target="_blank" rel="noopener">data sources</a>); fallback search: <a href="https://photon.komoot.io/" target="_blank" rel="noopener">Photon</a> by komoot.
+          Mini map: <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> <a href="https://openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a>.
+          Map and route data <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>, available under the ODbL.</p>
+        <p><strong>Privacy.</strong> HeadUp Nav has no account and no server of its own. Your location is read on your phone only while a route is running. To plan a route, your start point and stops are sent to the routing service for that mode. A search sends your words and a rounded location (about 100 m) to the place search. Saved places stay on your phone in the Even app. No analytics, no ads.</p>
+        <p class="muted"><span id="version"></span> · Free and open source · <a href="https://github.com/Ru1ma/headup-nav" target="_blank" rel="noopener">Project page and contact</a></p>
+        <details><summary class="muted">Log</summary><pre id="log"></pre></details>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

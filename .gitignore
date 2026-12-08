@@ -1,0 +1,11 @@
+node_modules/
+dist/
+*.ehpk
+.tmp/
+.webview2/
+sim/
+.env
+.env.*
+.evenhub-config/
+*.log
+public/demo-command.json

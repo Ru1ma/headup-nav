@@ -1,0 +1,26 @@
+{
+  "name": "headup-nav",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "node --experimental-strip-types --test \"test/*.test.ts\"",
+    "pack": "npm run build && node scripts/audit-dist.mjs && evenhub pack app.json dist -o headupnav.ehpk --sdk-ver 0.0.16",
+    "sim": "powershell -ExecutionPolicy Bypass -File start-sim.ps1",
+    "shots": "node scripts/capture.mjs"
+  },
+  "dependencies": {
+    "@evenrealities/even_hub_sdk": "^0.0.16",
+    "@mapbox/vector-tile": "3.0.0",
+    "pbf": "5.1.2"
+  },
+  "devDependencies": {
+    "@evenrealities/evenhub-cli": "^0.2.0",
+    "@evenrealities/evenhub-simulator": "^0.9.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8"
+  }
+}
