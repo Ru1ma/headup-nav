@@ -18,7 +18,7 @@ Owner checklist (Chinese): [docs/提交清单.md](docs/提交清单.md).
 - Verified: `npm test` 18/18, `npm run build`, dist audit, `headupnav.ehpk` packed (≈72 KB, not committed). Simulator walkthrough of all three modes + no-GPS state. Live check (2026-12-08) of search and all three planners from Node: OK.
 
 ## Open issues
-1. **Package id / namespace unknown.** `app.json` uses placeholder `com.personal.headupnav`. CLI login has expired (`self-check` → "Refresh token is invalid"). Owner logs in, runs `npx evenhub self-check`, then fix `package_id` and re-pack.
+1. ~~Package id / namespace~~ Resolved 2026-12-08: owner logged in; `self-check` shows numeric `namespace_id` 13724 (role Developer), not a package prefix. The account already owns `com.personal.g2dash`, and `evenhub pack --check` reports `com.personal.headupnav` as free, so it stays as the final package id.
 2. **Repo must be public** for Transitous's open-source condition and because the in-app contact link is `https://github.com/Ru1ma/headup-nav`. Owner decision; local `gh` is not logged in.
 3. **Valhalla notice**: FOSSGIS/Valhalla asks public apps to announce themselves in Valhalla GitHub Discussions — owner should post (outward-facing).
 4. **Photon** public API timed out from this PC on 2026-12-08; it is only a fallback. MOTIS geocode is strong for addresses and stops, weaker for POIs (e.g. "Kurhaus Scheveningen" finds nearby POIs but not the hotel). Typed coordinates always work.
@@ -26,7 +26,7 @@ Owner checklist (Chinese): [docs/提交清单.md](docs/提交清单.md).
 6. Real usage evidence (30% of judging) needs installs from other users after publishing.
 
 ## Next steps
-1. Owner: steps 0–1 of the checklist (public repo, `evenhub login`, `self-check`). Then fix `package_id`, `npm run pack`, push.
+1. Owner: make the GitHub repo public; then push.
 2. Real-device test via `evenhub qr` (walk a few hundred metres, a short tram ride, compass toggle).
 3. Owner: `evenhub create …` (or Portal), Store listing, Publish to hub → Add to submission → Daily Utility / Transit → accept terms → Submit for review (target 12-14).
 4. After approval: Publish to Even Hub before 12-20 17:00 Amsterdam.
