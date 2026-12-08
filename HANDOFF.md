@@ -17,6 +17,10 @@ Owner checklist (Chinese): [docs/提交清单.md](docs/提交清单.md).
 - Store text [LISTING.md](LISTING.md) (+ `store/description.txt`, 1,987/2,000 chars), screenshots `store/screenshots/` from the official simulator.
 - Verified: `npm test` 18/18, `npm run build`, dist audit, `headupnav.ehpk` packed (≈72 KB, not committed). Simulator walkthrough of all three modes + no-GPS state. Live check (2026-12-08) of search and all three planners from Node: OK.
 
+## Even Hub
+- 2026-12-08: app created with the owner's OK (`evenhub create`), package `com.personal.headupnav`, build 0.1.0 (draft be902e08-5027-4c54-ac82-9f8b3b1e182d), listing name/tagline/description/icon applied. Private; not promoted, not submitted.
+- Next builds: bump `app.json` + `src/app-info.ts`, `npm run pack`, `npx evenhub upload headupnav.ehpk -m "<changelog>"` (owner OK each time).
+
 ## Open issues
 1. ~~Package id / namespace~~ Resolved 2026-12-08: owner logged in; `self-check` shows numeric `namespace_id` 13724 (role Developer), not a package prefix. The account already owns `com.personal.g2dash`, and `evenhub pack --check` reports `com.personal.headupnav` as free, so it stays as the final package id.
 2. ~~Repo must be public~~ Done 2026-12-08: public repo created and pushed (local `gh` logged in as Ru1ma).
