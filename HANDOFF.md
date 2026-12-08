@@ -20,7 +20,7 @@ Owner checklist (Chinese): [docs/提交清单.md](docs/提交清单.md).
 ## Open issues
 1. ~~Package id / namespace~~ Resolved 2026-12-08: owner logged in; `self-check` shows numeric `namespace_id` 13724 (role Developer), not a package prefix. The account already owns `com.personal.g2dash`, and `evenhub pack --check` reports `com.personal.headupnav` as free, so it stays as the final package id.
 2. ~~Repo must be public~~ Done 2026-12-08: public repo created and pushed (local `gh` logged in as Ru1ma).
-3. **Valhalla notice**: FOSSGIS/Valhalla asks public apps to announce themselves in Valhalla GitHub Discussions — owner should post (outward-facing).
+3. ~~Valhalla notice~~ Posted 2026-12-08 with the owner's OK: https://github.com/valhalla/valhalla/discussions/6583 — watch it for replies (they may ask to throttle or change the header).
 4. **Photon** public API timed out from this PC on 2026-12-08; it is only a fallback. MOTIS geocode is strong for addresses and stops, weaker for POIs (e.g. "Kurhaus Scheveningen" finds nearby POIs but not the hotel). Typed coordinates always work.
 5. Not yet tested on real glasses / real phone: GPS streaming, phone compass permission prompts, WebView `User-Agent` behaviour, packaged WebView origin. Simulator has no location (shows the no-GPS state).
 6. Real usage evidence (30% of judging) needs installs from other users after publishing.
