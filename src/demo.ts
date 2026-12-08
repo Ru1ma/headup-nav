@@ -3,7 +3,7 @@ import { decodeNavPolyline, distanceBetween, headingBetween, pathDistances, tran
   type GeoPoint, type NavigationFix, type NavigationLeg, type NavigationMode, type NavigationRequest } from './navigation.ts'
 
 /** Demo playback speeds in metres per second (about 3x real life so a demo finishes in a few minutes). */
-const SPEED: Record<'walk' | 'drive' | 'ride', number> = { walk: 4.2, drive: 30, ride: 24 }
+const SPEED: Record<'walk' | 'drive' | 'ride', number> = { walk: 4.2, drive: 15, ride: 24 }
 
 export const DEMO_FROM: GeoPoint & { name: string } = demoRoutes.from
 export const DEMO_TO: GeoPoint & { name: string } = demoRoutes.to
@@ -55,6 +55,7 @@ export class DemoWalker {
   private totals: number[] = []
   private metres = 0
   private last: GeoPoint = DEMO_FROM
+  private lastFix: NavigationFix | undefined
   paused = false
 
   constructor(private readonly mode: NavigationMode) {}
@@ -68,8 +69,9 @@ export class DemoWalker {
       this.totals = pathDistances(leg?.shape ?? [])
       this.metres = 0
     }
+    if (this.paused && this.lastFix) return { ...this.lastFix, timestamp: now }
     let speed = 0
-    if (leg && leg.shape.length >= 2 && !this.paused) {
+    if (leg && leg.shape.length >= 2) {
       const ride = leg.ride
       const kind = ride ? 'ride' : this.mode === 'drive' ? 'drive' : 'walk'
       if (!ride || now >= ride.depart) {
@@ -81,6 +83,7 @@ export class DemoWalker {
     const moved = distanceBetween(this.last, point)
     const heading = moved > 0.5 ? (headingBetween(this.last, point) + 360) % 360 : undefined
     this.last = point
-    return { ...point, accuracy: 5, speed: moved > 0.5 ? speed : 0, heading, timestamp: now }
+    this.lastFix = { ...point, accuracy: 5, speed: moved > 0.5 ? speed : 0, heading: heading ?? this.lastFix?.heading, timestamp: now }
+    return this.lastFix
   }
 }

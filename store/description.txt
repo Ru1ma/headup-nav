@@ -1,0 +1,18 @@
+HeadUp Nav puts turn-by-turn directions on your G2 so you can keep your phone in your pocket.
+
+Three modes:
+- Walk: big turn arrow, distance and a heading-up mini map that turns with you.
+- Transit + walk: walk to the stop, see the departure time, line and platform, then the next stop, stops left and where to get off. The whole trip is listed step by step.
+- Drive: turn arrow, lane hints, speed and a map that zooms out for fast roads.
+
+How to use: open HeadUp Nav on the glasses, swipe to Home, Work, a favourite or a recent place and tap. Or open HeadUp Nav in the Even app, search an address, place or stop, and tap Go. Add up to 6 stops for a multi-stop trip. Off route? It reroutes after two reliable GPS fixes. No signal? It says so, keeps your route and resumes when GPS is back. Optional phone compass assist turns the arrow while you stand still or wait for transit. Try the built-in demo route if you are indoors.
+
+Coverage: walking and driving work worldwide wherever OpenStreetMap has roads. Public transport works in the regions Transitous covers: most of Europe and many other countries (list: transitous.org/sources).
+
+Data and freshness: routes are planned live when you start a trip. Transitous refreshes timetables daily and real-time data about every minute where operators publish it; departures with real-time data are marked "live", stop counts estimated from the timetable are marked "~".
+
+Data sources: Valhalla routing on the FOSSGIS server; Transitous (public transport and place search); Photon by komoot (fallback place search); OpenFreeMap and OpenMapTiles (map). Map and route data © OpenStreetMap contributors, ODbL.
+
+Privacy: no account, no server of our own, no analytics, no ads. Location is read only while a route runs. Your start point and stops are sent to the routing service for that mode; a search sends your words and a location rounded to about 100 m. Saved places stay on your phone.
+
+Free and open source (MIT): github.com/Ru1ma/headup-nav

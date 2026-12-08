@@ -60,6 +60,19 @@ function dedupe(places: Place[]) {
   }).slice(0, 8)
 }
 
+const words = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').split(/[^\p{L}\p{N}]+/u).filter(w => w.length > 1)
+
+/** Stable re-rank: results whose name contains more of the typed words come first. */
+export function rankPlaces(places: Place[], query: string): Place[] {
+  const wanted = words(query)
+  if (!wanted.length) return places
+  const score = (place: Place) => {
+    const name = words(place.name), detail = words(place.detail)
+    return wanted.reduce((sum, w) => sum + (name.some(n => n.startsWith(w)) ? 2 : detail.some(d => d.startsWith(w)) ? 1 : 0), 0)
+  }
+  return places.map((place, i) => ({ place, i, s: score(place) })).sort((a, b) => b.s - a.s || a.i - b.i).map(x => x.place)
+}
+
 /** Accepts "52.0809, 4.3240" or "52.0809 4.3240 Some name". */
 export function parseCoordinates(input: string): Place | null {
   const match = input.trim().match(/^(-?\d{1,2}(?:\.\d+)?)\s*[,\s]\s*(-?\d{1,3}(?:\.\d+)?)(?:\s+(.+))?$/)
@@ -122,6 +135,7 @@ export async function searchPlaces(query: string, near?: GeoPoint): Promise<{ pl
       throw new Error('Place search unavailable. Try again or enter coordinates')
     }
   }
+  places = rankPlaces(places, text)
   if (cache.size > 40) cache.delete(cache.keys().next().value!)
   cache.set(key, places)
   return { places, source }

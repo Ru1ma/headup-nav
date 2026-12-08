@@ -119,3 +119,11 @@ test('coordinates can be typed directly', () => {
   assert.equal(parseCoordinates('95, 4'), null)
   assert.equal(parseCoordinates('Kurhaus'), null)
 })
+
+test('search results that match more typed words rank first, otherwise order is kept', async () => {
+  const { rankPlaces } = await import('../src/geocode.ts')
+  const p = (name: string, detail = '') => ({ name, detail, latitude: 52, longitude: 4, kind: 'place' as const })
+  const ranked = rankPlaces([p('WW Scheveningen'), p('Esso'), p('Kurhaus', 'Gevers Deynootplein, Scheveningen'), p('Muzee Scheveningen')], 'Kurhaus Scheveningen')
+  assert.deepEqual(ranked.map(x => x.name), ['Kurhaus', 'WW Scheveningen', 'Muzee Scheveningen', 'Esso'])
+  assert.equal(rankPlaces([p('Café Zoë')], 'cafe zoe')[0].name, 'Café Zoë')
+})

@@ -14,10 +14,12 @@ interface HarnessHooks {
   panel(panel: 'guidance' | 'stops' | 'steps'): void
   setBook(book: PlaceBook): void
   flush(): Promise<unknown>
+  onRide(): boolean
+  go(mode: NavigationMode): void
 }
 type Step = { op: 'demo'; mode: NavigationMode } | { op: 'skip'; metres: number } | { op: 'pause'; on: boolean } | { op: 'wait'; ms: number }
   | { op: 'gesture'; g: Gesture } | { op: 'panel'; panel: 'guidance' | 'stops' | 'steps' } | { op: 'home' } | { op: 'redraw' }
-  | { op: 'book'; book: PlaceBook } | { op: 'capture'; name: string }
+  | { op: 'book'; book: PlaceBook } | { op: 'capture'; name: string } | { op: 'webview'; name: string } | { op: 'until'; text: 'ride' } | { op: 'go'; mode: NavigationMode }
 
 const pause = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
 
@@ -33,6 +35,7 @@ export function startHarness(hooks: HarnessHooks) {
     try {
       for (const step of command.steps as Step[]) {
         if (step.op === 'demo') hooks.demo(step.mode)
+        else if (step.op === 'go') hooks.go(step.mode)
         else if (step.op === 'skip') hooks.skip(step.metres)
         else if (step.op === 'pause') hooks.pause(step.on)
         else if (step.op === 'wait') await pause(step.ms)
@@ -41,7 +44,14 @@ export function startHarness(hooks: HarnessHooks) {
         else if (step.op === 'home') hooks.home()
         else if (step.op === 'redraw') hooks.redraw()
         else if (step.op === 'book') hooks.setBook(step.book)
-        else if (step.op === 'capture') {
+        else if (step.op === 'until') {
+          const deadline = Date.now() + 180_000
+          while (!hooks.onRide() && Date.now() < deadline) await pause(500)
+        } else if (step.op === 'webview') {
+          await pause(800)
+          console.log('WEBVIEW ' + step.name)
+          await pause(1500)
+        } else if (step.op === 'capture') {
           await hooks.flush()
           await pause(1200)
           console.log('CAPTURE ' + step.name)

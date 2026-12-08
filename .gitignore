@@ -9,3 +9,6 @@ sim/
 .evenhub-config/
 *.log
 public/demo-command.json
+.tmp-vite.log
+shots/
+audit.local.txt

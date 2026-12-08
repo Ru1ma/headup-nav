@@ -31,7 +31,7 @@ let bridge: EvenAppBridge
 let view: View = 'home'
 let brightness = 4
 let homeMode: NavigationMode = 'walk'
-let homeSelection = 0
+let homeSelection = 1 // first destination; row 0 is the mode switch
 let book: PlaceBook = emptyBook()
 let overlayAt: number | null = null
 let overlayRevision = 0
@@ -487,6 +487,9 @@ async function authorizePhoneCompass() {
 }
 
 // ---- Screen model ----
+/** "Den Haag, Kurhaus" -> "Kurhaus": the city prefix wastes the narrow glasses column. */
+const shortStop = (name: string) => { const m = name.match(/^[^,]{2,30},\s*(.{4,})$/); return m ? m[1] : name }
+
 interface TransitStep { label: string; index: number; active: boolean; passed: boolean }
 const TRANSIT_PAGE_ROWS = 3
 const rerouteLabels = {
@@ -503,7 +506,7 @@ function transitSteps(destination: string, detail = false): TransitStep[] {
     const ride = leg.ride
     const seconds = leg.seconds > 0 ? leg.seconds : ride ? (ride.arrive - ride.depart) / 1000 : 0
     const duration = seconds > 0 ? Math.max(1, Math.round(seconds / 60)) + ' min' : ''
-    const target = ride?.to || (index === legs.length - 1 ? destination : legs[index + 1]?.ride?.from || leg.destination || 'transfer')
+    const target = ride ? shortStop(ride.to) : index === legs.length - 1 ? destination : shortStop(legs[index + 1]?.ride?.from || leg.destination || 'transfer')
     const boarding = ride && detail ? [navTime(ride.depart), ride.line, ride.platform ? 'Pl. ' + ride.platform : '', duration].filter(Boolean).join(' · ') : ''
     const label = (boarding || [ride ? ride.line : 'Walk', duration].filter(Boolean).join(' ')) + ' → ' + target
     return { label, index, active: index === navigation.legIndex, passed: index < navigation.legIndex }
@@ -609,11 +612,11 @@ function navigationScreen(): NavigationScreen {
       (upcomingRide.platform ? 'Platform ' + upcomingRide.platform : 'Platform not announced') + (upcomingRide.realTime ? ' · live' : '') : ''
     if (ride && transit?.onRide) {
       const count = transit.remaining === undefined ? '' : (transit.livePosition ? '' : '~') + transit.remaining + (transit.remaining === 1 ? ' stop left' : ' stops left')
-      guide = [[ride.line, count].filter(Boolean).join(' · '), transit.next ? 'Next stop ' + transit.next.name : '',
-        'Get off at ' + ride.to, 'Arrive ' + navTime(ride.arrive)].filter(Boolean).join('\n')
+      guide = [[ride.line, count].filter(Boolean).join(' · '), transit.next ? 'Next stop ' + shortStop(transit.next.name) : '',
+        'Get off at ' + shortStop(ride.to), 'Arrive ' + navTime(ride.arrive)].filter(Boolean).join('\n')
     } else if (upcomingRide) {
-      guide = turnTile ? ['Board at ' + upcomingRide.from, boarding].join('\n')
-        : ['Board at ' + upcomingRide.from, boarding, upcomingRide.headsign ? 'Towards ' + upcomingRide.headsign : 'Get off at ' + upcomingRide.to].join('\n')
+      guide = turnTile ? ['Board at ' + shortStop(upcomingRide.from), boarding].join('\n')
+        : ['Board at ' + shortStop(upcomingRide.from), boarding, upcomingRide.headsign ? 'Towards ' + upcomingRide.headsign : 'Get off at ' + shortStop(upcomingRide.to)].join('\n')
     } else if (turnTile) guide = 'Destination ' + stop.name
     const footer = !feedback && stale ? 'Weak GPS · showing last position' : action
     return { header, stage: transitArrival(Date.now()), guide: turnTile ? guide : guide.split('\n').map(line => fitText(line, 272)).join('\n'),
@@ -1120,7 +1123,7 @@ async function main() {
         : navigation.waitingForLocation ? 'Waiting for accurate GPS' + (navigation.latestAccuracy === undefined ? '' : ' (last ' + Math.round(navigation.latestAccuracy) + ' m)')
         : navigation.reached ? 'Arrived at ' + stop?.name
         : (demo ? 'Demo · ' : '') + NAV_MODES[navigation.request.mode] + ' to ' + stop?.name
-      return { active: Boolean(navigation.request), trip, gps: diag['GPS'] ?? 'Off', compass: compassStatus() }
+      return { active: Boolean(navigation.request), trip, gps: navigation.request ? diag['GPS'] ?? 'starting' : 'off (used only while a route runs)', compass: compassStatus() }
     },
   })
 
@@ -1156,7 +1159,7 @@ async function main() {
     demo: startDemo, skip: metres => demo?.walker.skip(metres), pause: paused => { if (demo) demo.walker.paused = paused },
     redraw: () => void (view === 'navigation' ? drawNavFrame(true) : showHome()), home: endNavigation,
     gesture: onGesture, panel: panel => { navPanel = panel; navStepsPage = 0; void drawNavFrame(true) },
-    setBook: next => { book = next; refreshHomeRows(); phone?.render() }, flush: () => Promise.allSettled([...screenWrites]),
+    setBook: next => { book = next; refreshHomeRows(); phone?.render() }, go: mode => void goTo(mode, [{ name: 'Kurhaus, Scheveningen', latitude: 52.1125, longitude: 4.2843 }]), onRide: () => Boolean(navigation.leg?.ride && navigation.rideStatus()?.onRide), flush: () => Promise.allSettled([...screenWrites]),
   }))
 }
 
