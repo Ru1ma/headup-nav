@@ -5,7 +5,7 @@ Deadline: approved **and** publicly published before 2026-12-20 17:00 Europe/Ams
 Owner checklist (Chinese): [docs/提交清单.md](docs/提交清单.md).
 
 ## Done
-- New repo `D:\GIT_PROJECT\headup-nav` (local git, branch `main`, not pushed). G2 Dash (`D:\GIT_PROJECT\g2-plugin`) untouched.
+- Repo `D:\GIT_PROJECT\headup-nav`, pushed to the **public** GitHub repo https://github.com/Ru1ma/headup-nav (branch `main`, commits authored with the GitHub noreply address). G2 Dash (`D:\GIT_PROJECT\g2-plugin`) untouched.
 - Navigation core copied from G2 Dash 0.3.88 unchanged in behaviour: `navigation-session.ts`, `navigation-map.ts`, `navigation-hud.ts`, `walking-course.ts`, `phone-compass.ts`, `phone-orientation.ts`; `navigation.ts` minus encrypted envelopes/pairing.
 - Removed: Claw pairing, ntfy push, private gist, PC server, news/todos/stocks/weather/battery boards, idle/IMU sleep. `scripts/audit-dist.mjs` greps the build for these, for secrets, personal names/emails/paths and dev code; `npm run pack` fails if any appear.
 - New `src/main.ts` (glasses): home list (mode switch, Resume, Home, Work, favourites, recents, demo), guidance UI in English (all G2 Chinese transit strings translated), system menu (End route / Next leg / Brightness / Close).
@@ -19,14 +19,13 @@ Owner checklist (Chinese): [docs/提交清单.md](docs/提交清单.md).
 
 ## Open issues
 1. ~~Package id / namespace~~ Resolved 2026-12-08: owner logged in; `self-check` shows numeric `namespace_id` 13724 (role Developer), not a package prefix. The account already owns `com.personal.g2dash`, and `evenhub pack --check` reports `com.personal.headupnav` as free, so it stays as the final package id.
-2. **Repo must be public** for Transitous's open-source condition and because the in-app contact link is `https://github.com/Ru1ma/headup-nav`. Owner decision; local `gh` is not logged in.
+2. ~~Repo must be public~~ Done 2026-12-08: public repo created and pushed (local `gh` logged in as Ru1ma).
 3. **Valhalla notice**: FOSSGIS/Valhalla asks public apps to announce themselves in Valhalla GitHub Discussions — owner should post (outward-facing).
 4. **Photon** public API timed out from this PC on 2026-12-08; it is only a fallback. MOTIS geocode is strong for addresses and stops, weaker for POIs (e.g. "Kurhaus Scheveningen" finds nearby POIs but not the hotel). Typed coordinates always work.
 5. Not yet tested on real glasses / real phone: GPS streaming, phone compass permission prompts, WebView `User-Agent` behaviour, packaged WebView origin. Simulator has no location (shows the no-GPS state).
 6. Real usage evidence (30% of judging) needs installs from other users after publishing.
 
 ## Next steps
-1. Owner: make the GitHub repo public; then push.
 2. Real-device test via `evenhub qr` (walk a few hundred metres, a short tram ride, compass toggle).
 3. Owner: `evenhub create …` (or Portal), Store listing, Publish to hub → Add to submission → Daily Utility / Transit → accept terms → Submit for review (target 12-14).
 4. After approval: Publish to Even Hub before 12-20 17:00 Amsterdam.
