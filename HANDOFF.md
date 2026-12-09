@@ -18,7 +18,8 @@ Owner checklist (Chinese): [docs/提交清单.md](docs/提交清单.md).
 - Verified: `npm test` 18/18, `npm run build`, dist audit, `headupnav.ehpk` packed (≈72 KB, not committed). Simulator walkthrough of all three modes + no-GPS state. Live check (2026-12-08) of search and all three planners from Node: OK.
 
 ## Even Hub
-- 2026-12-08: app created with the owner's OK (`evenhub create`), package `com.personal.headupnav`, build 0.1.0 (draft be902e08-5027-4c54-ac82-9f8b3b1e182d), listing name/tagline/description/icon applied. Private; not promoted, not submitted.
+- 2026-12-08: app created with the owner's OK (`evenhub create`), package `com.personal.headupnav`, build 0.1.0 (draft be902e08-5027-4c54-ac82-9f8b3b1e182d), listing name/tagline/description/icon applied. Private; not promoted.
+- 2026-12-09 (owner asked Claude to finish it; owner/OpenClaw logged in to Chrome): Dev Portal store listing completed — 5 screenshots + cover (walk screen, "City" background), category Travel, tags navigation/transit/walking/maps/directions, privacy & terms generated (developer pseudonym "Ru1ma", contact email/phone/city as given by the owner; data collection: location; third-party services listed), developer profile name Ru1ma + website = repo. **Build 0.1.0 submitted for review 2026-12-09 17:49** with challenge entry **Daily Utility → Transit** ("Entry received", entry version v0.1.0). Status: In review.
 - Next builds: bump `app.json` + `src/app-info.ts`, `npm run pack`, `npx evenhub upload headupnav.ehpk -m "<changelog>"` (owner OK each time).
 
 ## Open issues
@@ -31,8 +32,9 @@ Owner checklist (Chinese): [docs/提交清单.md](docs/提交清单.md).
 
 ## Next steps
 2. Real-device test via `evenhub qr` (walk a few hundred metres, a short tram ride, compass toggle).
-3. Owner: `evenhub create …` (or Portal), Store listing, Publish to hub → Add to submission → Daily Utility / Transit → accept terms → Submit for review (target 12-14).
-4. After approval: Publish to Even Hub before 12-20 17:00 Amsterdam.
+3. ~~Submit for review + challenge entry~~ Done 2026-12-09 (In review, Transit).
+4. After approval: Portal → Store listing → **Publish to Even Hub** before 12-20 17:00 Amsterdam (needs a logged-in browser). If rejected: fix, bump version, `evenhub upload` (owner OK), resubmit with **Add to submission** ticked.
+5. After publishing: share the store link to get real installs (30% of judging).
 
 ## How to resume work
 ```powershell
