@@ -2,7 +2,7 @@
   "package_id": "com.personal.headupnav",
   "edition": "202601",
   "name": "HeadUp Nav",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "min_app_version": "2.2.10",
   "min_sdk_version": "0.0.16",
   "entrypoint": "index.html",
@@ -13,12 +13,18 @@
     },
     {
       "name": "network",
-      "desc": "Plans routes with Valhalla (FOSSGIS) and Transitous, searches places with Transitous or Photon, and loads OpenFreeMap map tiles.",
+      "desc": "Plans routes with Valhalla (FOSSGIS) and Transitous, searches places with Transitous or Photon, and loads OpenFreeMap map tiles. Other hosts are attribution and project links on the phone page.",
       "whitelist": [
         "https://valhalla1.openstreetmap.de",
         "https://api.transitous.org",
         "https://photon.komoot.io",
-        "https://tiles.openfreemap.org"
+        "https://tiles.openfreemap.org",
+        "https://transitous.org",
+        "https://openmaptiles.org",
+        "https://openfreemap.org",
+        "https://valhalla.github.io",
+        "https://www.openstreetmap.org",
+        "https://github.com"
       ]
     }
   ],

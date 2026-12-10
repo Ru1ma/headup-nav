@@ -1058,11 +1058,11 @@ async function onMenu(id: number) {
   }
 }
 
+// Exit asks the system to show its confirmation dialog (mode 1). If the user
+// confirms, SYSTEM_EXIT_EVENT / pagehide run suspendForExit(); if they cancel,
+// the app keeps running untouched.
 function closeApp() {
-  suspendForExit()
-  navSaved = null
-  void store('navSession', null)
-  return withTimeout(bridge.shutDownPageContainer(0), 3000, 'Shutdown').catch(e => log((e as Error).message))
+  return withTimeout(bridge.shutDownPageContainer(1), 3000, 'Shutdown').catch(e => log((e as Error).message))
 }
 
 // ============ Overlay lifecycle (system overlay: 4 opens, 5 closes) ============
