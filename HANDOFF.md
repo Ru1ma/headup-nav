@@ -35,7 +35,7 @@ Owner checklist (Chinese): [docs/提交清单.md](docs/提交清单.md).
 ## Next steps
 2. Real-device test via `evenhub qr` (walk a few hundred metres, a short tram ride, compass toggle).
 3. ~~Submit for review + challenge entry~~ Done 2026-12-09 (In review, Transit).
-4. After approval: Portal → Store listing → **Publish to Even Hub** before 12-20 17:00 Amsterdam (needs a logged-in browser). If rejected: fix, bump version, `evenhub upload` (owner OK), resubmit with **Add to submission** ticked.
+4. ~~Publish~~ Done: as of 2026-12-17 the Portal shows v0.1.1 **Public — "Your project is Live"**. The Daily Utility / Transit entry says "Entry received, v0.1.1, awaiting campaign eligibility review" (nothing to do, just wait).
 5. After publishing: share the store link to get real installs (30% of judging).
 
 ## How to resume work
