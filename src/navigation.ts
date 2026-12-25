@@ -240,11 +240,17 @@ async function routeFetch(url: string, init?: RequestInit) {
 /** Headers that identify this public client, as the FOSSGIS Valhalla and Transitous usage policies ask. */
 export const clientHeaders = { 'X-Client-Id': CLIENT_ID, 'User-Agent': USER_AGENT } as const
 
+// Valhalla ignores OSM foot=use_sidepath, so its defaults put walkers on carriageways such as the Prins
+// Bernhardviaduct in The Hague. Factors below 1 favour footpaths and roads with a sidewalk; stronger values
+// add long detours. Walk only: drive and transit requests are unchanged.
+export const WALK_PREFERENCES = { walkway_factor: 0.6, sidewalk_factor: 0.7 } as const
+
 export function valhallaUrl(mode: 'walk' | 'drive', from: GeoPoint, to: GeoPoint) {
   const coordinate = (p: GeoPoint) => ({ lat: p.latitude, lon: p.longitude })
   return 'https://valhalla1.openstreetmap.de/route?' + new URLSearchParams({ json: JSON.stringify({
     locations: [coordinate(from), coordinate(to)], costing: mode === 'drive' ? 'auto' : 'pedestrian',
     turn_lanes: mode === 'drive', units: 'kilometers', shape_format: 'polyline6',
+    ...(mode === 'walk' && { costing_options: { pedestrian: WALK_PREFERENCES } }),
   }) })
 }
 

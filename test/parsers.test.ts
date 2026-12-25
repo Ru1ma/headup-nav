@@ -78,6 +78,15 @@ test('service URLs use the documented endpoints and parameters', () => {
   assert.equal(new URL(photonUrl('Kurhaus')).searchParams.get('q'), 'Kurhaus')
 })
 
+test('walk routes prefer footpaths and sidewalks; drive requests are unchanged', () => {
+  const walk = JSON.parse(new URL(valhallaUrl('walk', centraal, kurhaus)).searchParams.get('json')!)
+  assert.equal(walk.costing, 'pedestrian')
+  assert.deepEqual(walk.costing_options, { pedestrian: { walkway_factor: 0.6, sidewalk_factor: 0.7 } })
+  const drive = JSON.parse(new URL(valhallaUrl('drive', centraal, kurhaus)).searchParams.get('json')!)
+  assert.equal(drive.costing, 'auto')
+  assert.equal(drive.costing_options, undefined)
+})
+
 test('distance labels', () => {
   assert.equal(navMetres(5), 'Now')
   assert.equal(navMetres(144), '140 m')
