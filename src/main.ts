@@ -15,8 +15,9 @@ import {
 import { APP_NAME, VERSION, diag, withTimeout } from './app-info.ts'
 import { NAV_MODES, navMetres, navTime, parseNavigationRequest, planNavigation,
   type GeoPoint, type NavigationFix, type NavigationLeg, type NavigationMode, type NavigationRequest } from './navigation.ts'
-import { NavigationSession, isUsableNavigationFix, NAV_GPS_ACCURACY, type RerouteFeedback } from './navigation-session.ts'
-import { NavigationBasemap, drawNavigationMap, drawNavigationMarker, mapScale, navigationMarkerPosition, routeMapBearing } from './navigation-map.ts'
+import { NavigationSession, isUsableNavigationFix, navigationFixTime, NAV_GPS_ACCURACY, type RerouteFeedback } from './navigation-session.ts'
+import { NavigationBasemap, drawNavigationMap, drawNavigationMarker, mapScale, navigationMarkerPosition, pointAt, routeMapBearing } from './navigation-map.ts'
+import { alightSoon, smoothSendMs, walkLeadMetres } from './navigation-assist.ts'
 import { drawNavigationGuide, drawSpeedTile, drawTransitSummary, type TurnTile } from './navigation-hud.ts'
 import { bearingDifference } from './walking-course.ts'
 import { PhoneCompass } from './phone-compass.ts'
@@ -538,6 +539,29 @@ interface NavigationScreen {
   stops?: { label: string; status: string; active: boolean; reached: boolean }[]
 }
 
+// Walking map lead (see navigation-assist.ts): smoothed map send time and frame gap, measured per navmap frame.
+let navMapSendMs = 900
+let navMapShownAt = 0
+let navMapGapMs = 0
+function navLeadMetres(now = Date.now()) {
+  return walkLeadMetres({ fix: navigation.fix, progress: navigation.progress, total: navigation.totals.at(-1) ?? 0,
+    walking: navigation.isWalking, offRoute: navigation.offRoute, riding: Boolean(navigation.leg?.ride), fixAt: navigation.fix ? navigationFixTime(navigation.fix, now) : null, sendMs: navMapSendMs, now })
+}
+
+function navAlightSoon(now = Date.now()) {
+  return alightSoon(navigation.leg?.ride, navigation.rideStatus(now), navigation.reached, now)
+}
+// Fires once per ride. HeadUp Nav has no display sleep, so there is nothing to wake: log it and redraw now.
+let navAlightAlerted: NavigationLeg | undefined
+function checkAlightAlert() {
+  const leg = navigation.leg
+  if (!leg?.ride || navAlightAlerted === leg || !navAlightSoon()) return
+  navAlightAlerted = leg
+  diag['Transit alert'] = 'Next stop ' + leg.ride.to + ' · ' + navTime(Date.now())
+  log('Transit alert: get off at ' + leg.ride.to)
+  if (view === 'navigation' && !isHidden()) { navFramePending = false; navDrawnAt = Date.now(); void drawNavFrame() }
+}
+
 function navigationScreen(): NavigationScreen {
   const request = navigation.request
   const stop = navigation.stop
@@ -546,7 +570,8 @@ function navigationScreen(): NavigationScreen {
   const stage = request && request.stops.length > 1 ? (navigation.stopIndex + 1) + '/' + request.stops.length : undefined
   const ride = navigation.leg?.ride
   const upcomingRide = ride ?? navigation.legs.slice(navigation.legIndex + 1).find(leg => leg.ride)?.ride
-  const turn = navigation.nextTurn
+  const shownProgress = (navigation.progress ?? 0) + navLeadMetres()
+  const turn = navigation.turnAfter(shownProgress)
   const stale = navigation.trackingStale
   const offline = navigator.onLine === false
   if (!request || !stop) return { header, guide: 'No active route\nPick a destination on the glasses or phone', footer: 'Double-tap: back', map: false }
@@ -588,7 +613,7 @@ function navigationScreen(): NavigationScreen {
   }
   const leg = navigation.leg
   const total = navigation.totals.at(-1) ?? 0
-  const progress = navigation.progress ?? 0
+  const progress = shownProgress
   const feedback = navigation.rerouteFeedback
   const map = Boolean(navigation.fix && leg)
   const width = map ? 276 : 542
@@ -610,7 +635,9 @@ function navigationScreen(): NavigationScreen {
     const start = Math.min(navigation.legIndex, Math.max(0, steps.length - 3))
     const boarding = upcomingRide ? navTime(upcomingRide.depart) + ' · ' + upcomingRide.line + ' · ' +
       (upcomingRide.platform ? 'Platform ' + upcomingRide.platform : 'Platform not announced') + (upcomingRide.realTime ? ' · live' : '') : ''
-    if (ride && transit?.onRide) {
+    if (ride && transit?.onRide && navAlightSoon()) {
+      guide = ['>> Get off at next stop <<', shortStop(ride.to), [ride.line, 'Arrive ' + navTime(ride.arrive)].join(' · ')].join('\n')
+    } else if (ride && transit?.onRide) {
       const count = transit.remaining === undefined ? '' : (transit.livePosition ? '' : '~') + transit.remaining + (transit.remaining === 1 ? ' stop left' : ' stops left')
       guide = [[ride.line, count].filter(Boolean).join(' · '), transit.next ? 'Next stop ' + shortStop(transit.next.name) : '',
         'Get off at ' + shortStop(ride.to), 'Arrive ' + navTime(ride.arrive)].filter(Boolean).join('\n')
@@ -719,11 +746,20 @@ async function updateNavigationTile(generation: number, tile: ImageContainerProp
   if (!blob) return
   const imageData = Array.from(new Uint8Array(await blob.arrayBuffer()))
   if (!canDrawNavigation(generation)) return
+  const sendStarted = performance.now()
   const result = await screenWrite(generation, 'Navigation ' + name, () => bridge.updateImageRawData(new ImageRawDataUpdate({
     containerID: tile.containerID, containerName: name, imageData,
   })), name === 'navmap' ? 3500 : 2500).catch(() => undefined)
   if (result === 'success' && canDrawNavigation(generation)) {
     navImageSignatures.set(name, signature)
+    if (name === 'navmap') {
+      const now = Date.now(), elapsed = performance.now() - sendStarted
+      navMapSendMs = smoothSendMs(navMapSendMs, elapsed)
+      if (navMapShownAt && now - navMapShownAt < 15_000) navMapGapMs = navMapGapMs ? navMapGapMs * 0.7 + (now - navMapShownAt) * 0.3 : now - navMapShownAt
+      navMapShownAt = now
+      diag['Navigation map'] = Math.round(elapsed) + ' ms send · avg ' + Math.round(navMapSendMs) + ' ms · ' +
+        imageData.length + ' B · every ' + (navMapGapMs / 1000).toFixed(1) + ' s · lead ' + Math.round(navLeadMetres(now)) + ' m'
+    }
     return canvas
   }
   navFramePending = true
@@ -811,11 +847,17 @@ function drawNavFrame(force = false) {
         if (canvas) accepted?.(canvas)
       }, 'nav-tile:' + tile.containerID))
     }
-    const fix = navigation.fix, leg = navigation.leg, mode = navigation.request?.mode
-    if (spec.map && fix && leg && mode) {
-      const progress = navigation.progress ?? 0
+    const gpsFix = navigation.fix, leg = navigation.leg, mode = navigation.request?.mode
+    if (spec.map && gpsFix && leg && mode) {
       const { totals } = navigation
-      const turn = navigation.offRoute ? undefined : navigation.nextTurn?.metres
+      const lead = navLeadMetres()
+      const progress = (navigation.progress ?? 0) + lead
+      let fix = gpsFix
+      if (lead > 0) {
+        const from = pointAt(leg.shape, totals, navigation.progress ?? 0), to = pointAt(leg.shape, totals, progress)
+        fix = { ...gpsFix, latitude: gpsFix.latitude + to.latitude - from.latitude, longitude: gpsFix.longitude + to.longitude - from.longitude }
+      }
+      const turn = navigation.offRoute ? undefined : navigation.turnAfter(progress)?.metres
       const mapMode = navigation.isWalking ? 'walk' : mode
       const scale = mapScale(navMap.height!, mapMode, turn === undefined ? undefined : turn - progress, fix.speed)
       const course = navigation.headingSource ? navigation.heading : routeMapBearing(leg.shape, totals, progress)
@@ -824,13 +866,15 @@ function drawNavFrame(force = false) {
       const streets = navBasemap.visible(fix, heading, navMap.width!, navMap.height!, scale)
       const signature = [navFrameRevision, scale, Math.round(fix.latitude * 14000), Math.round(fix.longitude * 22000),
         heading, Math.round(progress / 8), turn, streets.signature].join('|')
-      send(navMap, signature, canvas => drawNavigationMap(canvas, { fix, heading, showMarker: !separateMarker, shape: leg.shape, totals, progress, turn, brightness }, scale, streets.tiles), canvas => {
+      const sendMap = () => send(navMap, signature, canvas => drawNavigationMap(canvas, { fix, heading, showMarker: !separateMarker, shape: leg.shape, totals, progress, turn, brightness }, scale, streets.tiles), canvas => {
         if (navigation.leg !== leg) return
         navMapBackground = { canvas, heading, scale, leg }
         if (separateMarker) queueCompassArrow()
       })
-      send(spec.overview ? navTransitGuide : navTurn, JSON.stringify([spec.turn, spec.turn && !spec.overview ? '' : spec.guide, brightness]),
+      const sendGuide = () => send(spec.overview ? navTransitGuide : navTurn, JSON.stringify([spec.turn, spec.turn && !spec.overview ? '' : spec.guide, brightness]),
         canvas => drawNavigationGuide(canvas, spec.guide, brightness, spec.turn, Boolean(spec.overview)))
+      // The first frame of a leg shows the map first; after that the small turn/alert tile goes ahead of the map.
+      if (navMapBackground?.leg === leg) { sendGuide(); sendMap() } else { sendMap(); sendGuide() }
       const speed = spec.speed
       if (speed !== undefined) send(navSpeed, speed, canvas => drawSpeedTile(canvas, speed, brightness))
     }
@@ -847,6 +891,7 @@ function drawNavFrame(force = false) {
 
 function navigationChanged() {
   if (!navigation.request) navMapBackground = undefined
+  checkAlightAlert()
   syncPhoneCompass()
   updateNavigationGpsStatus()
   if (!demo) {
@@ -897,6 +942,7 @@ function navTick() {
     void navigation.observe(demo.walker.fix(navigation.leg, (now - demo.at) / 1000, now))
     demo.at = now
   } else void navigation.refreshLocation()
+  checkAlightAlert()
   updateNavigationGpsStatus()
   if (compassEnabled) { recoverPhoneCompass(); queueCompassArrow() }
   const stale = navigation.trackingStale
@@ -1159,7 +1205,7 @@ async function main() {
     demo: startDemo, skip: metres => demo?.walker.skip(metres), pause: paused => { if (demo) demo.walker.paused = paused },
     redraw: () => void (view === 'navigation' ? drawNavFrame(true) : showHome()), home: endNavigation,
     gesture: onGesture, panel: panel => { navPanel = panel; navStepsPage = 0; void drawNavFrame(true) },
-    setBook: next => { book = next; refreshHomeRows(); phone?.render() }, go: mode => void goTo(mode, [{ name: 'Kurhaus, Scheveningen', latitude: 52.1125, longitude: 4.2843 }]), onRide: () => Boolean(navigation.leg?.ride && navigation.rideStatus()?.onRide), flush: () => Promise.allSettled([...screenWrites]),
+    setBook: next => { book = next; refreshHomeRows(); phone?.render() }, go: mode => void goTo(mode, [{ name: 'Kurhaus, Scheveningen', latitude: 52.1125, longitude: 4.2843 }]), onRide: () => Boolean(navigation.leg?.ride && navigation.rideStatus()?.onRide), alight: () => navAlightSoon(), flush: () => Promise.allSettled([...screenWrites]),
   }))
 }
 

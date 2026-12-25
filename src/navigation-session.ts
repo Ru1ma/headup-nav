@@ -83,8 +83,8 @@ export class NavigationSession {
   }
   get fixAgeSeconds() { return this.lastFixAt ? Math.max(0, Math.round((Date.now() - this.lastFixAt) / 1000)) : null }
   get trackingStale() { return Date.now() - this.lastFixAt >= GPS_STALE_MS }
-  get nextTurn() {
-    const progress = this.progress ?? 0
+  get nextTurn() { return this.turnAfter(this.progress ?? 0) }
+  turnAfter(progress: number) {
     return this.leg?.turns.find(t => t.metres > 0 && t.metres >= progress - 7) ?? this.leg?.turns.at(-1)
   }
 

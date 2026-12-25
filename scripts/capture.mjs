@@ -21,6 +21,8 @@ const scenes = {
   transit: [{ op: 'demo', mode: 'transit' }, { op: 'wait', ms: 9000 }, { op: 'pause', on: true }, { op: 'wait', ms: 2500 }, { op: 'capture', name: 'transit-walk' },
     { op: 'pause', on: false }, { op: 'until', text: 'ride' }, { op: 'wait', ms: 15000 }, { op: 'pause', on: true }, { op: 'wait', ms: 2500 }, { op: 'capture', name: 'transit-ride' },
     { op: 'panel', panel: 'steps' }, { op: 'wait', ms: 1500 }, { op: 'capture', name: 'transit-steps' }, { op: 'pause', on: false }, { op: 'home' }],
+  alight: [{ op: 'demo', mode: 'transit' }, { op: 'until', text: 'ride' }, { op: 'until', text: 'alight' }, { op: 'wait', ms: 2000 }, { op: 'pause', on: true },
+    { op: 'wait', ms: 2500 }, { op: 'capture', name: 'transit-alight' }, { op: 'pause', on: false }, { op: 'home' }],
   nogps: [{ op: 'go', mode: 'walk' }, { op: 'wait', ms: 14000 }, { op: 'capture', name: 'no-gps' }, { op: 'home' }],
   drive: [{ op: 'demo', mode: 'drive' }, { op: 'wait', ms: 4000 }, { op: 'skip', metres: 1400 }, { op: 'wait', ms: 5000 }, { op: 'pause', on: true }, { op: 'wait', ms: 3000 }, { op: 'capture', name: 'drive' }, { op: 'pause', on: false }, { op: 'home' }],
 }

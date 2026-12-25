@@ -133,7 +133,7 @@ export function mapScale(height: number, mode: NavigationMode, untilTurn?: numbe
   return height * 0.69 / horizon
 }
 
-function pointAt(shape: GeoPoint[], totals: number[], metres: number) {
+export function pointAt(shape: GeoPoint[], totals: number[], metres: number) {
   const i = totals.findIndex(t => t >= metres)
   if (i <= 0) return i < 0 ? shape.at(-1)! : shape[0]
   const a = shape[i - 1], b = shape[i]
